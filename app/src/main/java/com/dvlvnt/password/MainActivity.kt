@@ -311,7 +311,7 @@ fun CodeScreen(a: MainActivity, s: Scr.Code, back: () -> Unit, onDone: () -> Uni
     Page(back) {
         Text("Kodu gir", style = T.title)
         Text(
-            if (sending) "${s.phone} numarasına kod gönderiliyor…" else "${s.phone} numarasına gönderilen 6 haneli kodu yaz.",
+            when { sending -> "${s.phone} numarasına kod gönderiliyor…"; vid == null -> "${s.phone} numarasına kod gönderilemedi."; else -> "${s.phone} numarasına gönderilen 6 haneli kodu yaz." },
             style = T.small, modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
         )
         CodeBoxes(code, { if (!busy) { code = it; err = null } }, focus)
@@ -319,7 +319,8 @@ fun CodeScreen(a: MainActivity, s: Scr.Code, back: () -> Unit, onDone: () -> Uni
         ErrorText(err)
         Primary("Doğrula", code.length == 6 && vid != null, busy) { signIn(Auth.credential(vid!!, code)) }
         Spacer(Modifier.height(6.dp))
-        if (wait > 0) Text("Yeni kod $wait sn sonra istenebilir", style = T.small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
+        if (vid == null && !sending && err != null) Link("Tekrar dene") { send(false) }
+        else if (wait > 0) Text("Yeni kod $wait sn sonra istenebilir", style = T.small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
         else Link("Kodu tekrar gönder") { code = ""; send(true) }
     }
 }

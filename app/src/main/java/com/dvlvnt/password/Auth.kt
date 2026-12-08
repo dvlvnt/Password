@@ -154,6 +154,8 @@ object Auth {
         is IllegalStateException -> e.message ?: "Bir sorun çıktı."
         else -> (e.message ?: "").let { m ->
             when {
+                "CONFIGURATION_NOT_FOUND" in m.uppercase() -> "Firebase'de giriş yöntemi açık değil. Konsolda Authentication → Başlayın'a bas, sonra Sign-in method'dan Telefon ve E-posta/Şifre'yi aç."
+                "OPERATION_NOT_ALLOWED" in m.uppercase() -> "Bu giriş yöntemi Firebase'de kapalı. Sign-in method'dan aç."
                 "BILLING" in m.uppercase() -> "SMS gönderimi için Firebase'de ödeme planı (Blaze) açık olmalı. Deneme için test numarasını kullan."
                 "QUOTA" in m.uppercase() -> "Bugünlük SMS sınırı doldu."
                 "APP_NOT_AUTHORIZED" in m.uppercase() || "MISSING_CLIENT_IDENTIFIER" in m.uppercase() -> "Uygulama Firebase'de tanınmadı (SHA parmak izlerini kontrol et)."
